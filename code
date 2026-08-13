@@ -1,0 +1,62 @@
+from gtts import gTTS
+from pydub import AudioSegment
+from IPython.display import Audio, display
+from google.colab import files
+
+print("=" * 50)
+print("     TEXT TO VOICE + BACKGROUND MUSIC")
+print("=" * 50)
+
+# Upload music
+print("\n🎵 Please upload your background music file:")
+uploaded = files.upload()
+
+# Get uploaded filename
+music_filename = list(uploaded.keys())[0]
+
+# Enter text
+text = input("\nEnter your text: ")
+
+if text.strip():
+
+    # Generate voice
+    print("\n🔊 Generating voice...")
+
+    tts = gTTS(text=text, lang="en")
+    tts.save("voice.mp3")
+
+    # Load voice
+    voice = AudioSegment.from_mp3("voice.mp3")
+
+    # Load music
+    music = AudioSegment.from_file(music_filename)
+
+    # Make music longer than voice if needed
+    if len(music) < len(voice):
+        music = music * ((len(voice) // len(music)) + 1)
+
+    # Cut music to voice length
+    music = music[:len(voice)]
+
+    # Lower background music volume
+    music = music - 18
+
+    # Mix voice and music
+    final_audio = music.overlay(voice)
+
+    # Save final song
+    final_audio.export("final_song.mp3", format="mp3")
+
+    print("\n✅ Voice generated successfully!")
+    print("🎵 Music added successfully!")
+    print("💾 Final file: final_song.mp3")
+
+    # Play final audio
+    display(Audio("final_song.mp3", autoplay=True))
+
+    # Download
+    print("\n⬇️ Downloading final song...")
+    files.download("final_song.mp3")
+
+else:
+    print("❌ Please enter some text.")
